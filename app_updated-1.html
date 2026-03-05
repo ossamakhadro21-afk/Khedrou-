@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Win-Win Space | Professional Profile</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { 
+            --bg: #1a1a1a; --card: #2d2d2d; --text: #ffffff; --primary: #27ae60; 
+            --menu-bg: #242526; --border: #444; --input-bg: #383838; --danger: #e74c3c;
+            --gray-btn: #8e8e8e; --warning: #f39c12; --success: #2ecc71;
+        }
+        [data-theme="light"] { 
+            --bg: #f0f2f5; --card: #ffffff; --text: #1c1e21; 
+            --menu-bg: #f8f9fa; --border: #ddd; --input-bg: #f5f5f5;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            background: var(--bg); 
+            color: var(--text); 
+            transition: 0.3s; 
+            overflow-x: hidden; 
+        }
+
+        #app { display: none; }
+        .page-section { display: none; padding: 15px 0 80px; }
+        .page-section.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .navbar { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 12px 15px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.3); border-radius: 0 0 15px 15px; }
+        .nav-avatar { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--primary); object-fit: cover; cursor: pointer; transition: 0.3s; }
+        .nav-avatar:hover { transform: scale(1.1); }
+        #mainTitle { font-size: 1.1rem; font-weight: bold; color: var(--text); }
+
+        #homeP { background: linear-gradient(135deg, var(--bg) 0%, var(--bg) 85%, rgba(39, 174, 96, 0.02) 100%); position: relative; min-height: 100vh; }
+        #homeP::before { content: ''; position: fixed; bottom: 150px; right: 50%; transform: translateX(50%); width: 200px; height: 200px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 10 Q45 30 40 50 Q35 70 45 90 M50 10 Q55 30 60 50 Q65 70 55 90 M50 10 L50 95' stroke='%23555' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: center; background-size: contain; opacity: 0.15; pointer-events: none; z-index: 0; }
+
+        .post-card, .profile-card { background: var(--card); border-radius: 15px; margin: 12px auto; padding: 20px; width: 92%; max-width: 500px; border: 1px solid var(--border); box-sizing: border-box; position: relative; z-index: 1; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+
+        .auth-input { width: 100%; padding: 14px; margin: 10px 0; border: 2px solid var(--border); border-radius: 12px; background: var(--input-bg); color: var(--text); box-sizing: border-box; outline: none; font-family: inherit; transition: 0.2s; font-size: 0.95rem; }
+        .auth-input:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(39, 174, 96, 0.3); }
+
+        .auth-btn { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 1rem; margin-top: 8px; }
+        .auth-btn:hover { background: #219150; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4); }
+        .auth-btn:disabled { background: #888; cursor: not-allowed; opacity: 0.6; }
+
+        .article-card { background: var(--card); border-radius: 15px; margin: 15px auto; padding: 20px; width: 92%; max-width: 500px; border: 1px solid var(--border); box-sizing: border-box; position: relative; z-index: 2; box-shadow: 0 4px 15px rgba(0,0,0,0.2); animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .article-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 15px; }
+        .article-title { font-size: 1.2rem; font-weight: bold; color: var(--primary); margin: 0; flex: 1; word-break: break-word; }
+
+        .article-buttons { display: flex; gap: 8px; flex-shrink: 0; }
+        .delete-article-btn, .share-article-btn { background: var(--danger); color: white; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.3s; font-size: 0.9rem; }
+        .share-article-btn { background: #3b82f6; }
+        .delete-article-btn:hover { background: #c0392b; transform: scale(1.1); }
+        .share-article-btn:hover { background: #2563eb; transform: scale(1.1); }
+
+        .article-divider { height: 2px; background: linear-gradient(90deg, transparent, var(--primary), transparent); margin: 15px 0; }
+        .article-body { color: var(--text); line-height: 1.8; word-break: break-word; margin-bottom: 15px; opacity: 0.9; }
+        .article-footer { font-size: 0.8rem; color: var(--text); opacity: 0.6; text-align: right; margin-bottom: 15px; border-top: 1px solid var(--border); padding-top: 10px; }
+
+        .comments-section { margin-top: 15px; border-top: 1px solid var(--border); padding-top: 15px; }
+        .comments-header { font-size: 0.9rem; font-weight: bold; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .comment-input-group { display: flex; gap: 8px; margin-bottom: 12px; }
+        .comment-input { flex: 1; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--input-bg); color: var(--text); font-family: inherit; font-size: 0.9rem; outline: none; }
+        .comment-input:focus { border-color: var(--primary); box-shadow: 0 0 8px rgba(39, 174, 96, 0.2); }
+        .comment-submit-btn { background: var(--primary); color: white; border: none; padding: 10px 15px; border-radius: 10px; cursor: pointer; font-size: 0.9rem; font-weight: bold; transition: 0.3s; }
+        .comment-submit-btn:hover { background: #219150; }
+
+        .comments-list { display: flex; flex-direction: column; gap: 10px; }
+        .comment-item { background: rgba(39, 174, 96, 0.05); padding: 12px; border-radius: 10px; border-right: 3px solid var(--primary); }
+        .comment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .comment-author { font-weight: bold; color: var(--primary); font-size: 0.9rem; }
+        .comment-time { font-size: 0.75rem; color: var(--text); opacity: 0.6; }
+        .comment-text { color: var(--text); font-size: 0.9rem; line-height: 1.5; word-break: break-word; margin-bottom: 8px; }
+        .delete-comment-btn { background: var(--danger); color: white; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; transition: 0.3s; }
+        .delete-comment-btn:hover { background: #c0392b; }
+        .no-comments { text-align: center; color: var(--text); opacity: 0.5; font-size: 0.9rem; padding: 10px 0; }
+
+        .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; text-align: center; position: relative; z-index: 1; min-height: 400px; }
+        .empty-state-icon { font-size: 80px; color: rgba(127, 127, 127, 0.3); margin-bottom: 20px; opacity: 0.5; }
+        .empty-state-text { font-size: 1.1rem; color: rgba(255, 255, 255, 0.5); margin: 0; }
+        [data-theme="light"] .empty-state-text { color: rgba(0, 0, 0, 0.4); }
+
+        .auth-message { padding: 12px; border-radius: 10px; margin: 15px 0; display: none; animation: slideDown 0.3s ease; font-size: 0.9rem; font-weight: 500; }
+        .auth-message.show { display: block; }
+        .auth-message.success { background: #d4edda; color: #155724; border: 2px solid #c3e6cb; }
+        .auth-message.error { background: #f8d7da; color: #721c24; border: 2px solid #f5c6cb; }
+        .auth-message.warning { background: #fff3cd; color: #856404; border: 2px solid #ffeeba; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .avatar-wrapper { position: relative; width: 120px; height: 120px; margin: 0 auto 15px; cursor: pointer; }
+        .avatar-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid var(--primary); }
+        .avatar-wrapper:hover .avatar-img { filter: brightness(0.8); }
+        .edit-pic { position: absolute; bottom: 5px; right: 5px; background: var(--primary); color: white; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid var(--card); font-size: 1rem; cursor: pointer; }
+        .edit-pic:hover { background: #219150; transform: scale(1.1); }
+
+        .name-container { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0 5px; }
+        #userNameDisplay { font-size: 1.5rem; font-weight: bold; margin: 0; word-break: break-word; }
+        #userNameInput { display: none; padding: 8px 12px; border: 2px solid var(--primary); border-radius: 8px; font-size: 1.2rem; text-align: center; font-family: inherit; width: 200px; outline: none; }
+        .edit-name-btn { color: var(--primary); cursor: pointer; font-size: 1.1rem; }
+        .edit-name-btn:hover { transform: scale(1.2); }
+
+        .stats-container { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 20px 0; }
+        .stat-card { background: rgba(39, 174, 96, 0.1); padding: 12px; border-radius: 12px; text-align: center; border: 1px solid var(--border); }
+        .stat-num { font-size: 1.2rem; font-weight: bold; color: var(--primary); display: block; }
+        .stat-label { font-size: 0.75rem; opacity: 0.7; }
+
+        /* ==== تحسينات نظام الهدف الأسبوعي ==== */
+        .goal-section { 
+            background: linear-gradient(135deg, rgba(39, 174, 96, 0.15) 0%, rgba(46, 204, 113, 0.1) 100%); 
+            padding: 20px; 
+            border-radius: 15px; 
+            margin-top: 20px; 
+            border: 2px solid var(--primary);
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.2);
+            animation: goalPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes goalPulse {
+            0%, 100% { box-shadow: 0 4px 15px rgba(39, 174, 96, 0.2); }
+            50% { box-shadow: 0 4px 25px rgba(39, 174, 96, 0.4); }
+        }
+
+        .goal-header { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; }
+        .goal-icon { font-size: 2rem; }
+        .goal-title { flex: 1; }
+        .goal-title h3 { margin: 0; font-size: 1.1rem; color: var(--primary); }
+        .goal-subtitle { font-size: 0.85rem; opacity: 0.7; margin-top: 4px; }
+
+        .goal-counter { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin: 15px 0;
+            background: var(--input-bg);
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .counter-display { display: flex; align-items: center; gap: 10px; }
+        .counter-numbers { font-size: 1.3rem; font-weight: bold; color: var(--primary); }
+        .counter-icon { font-size: 1.5rem; animation: counterFloat 2s ease-in-out infinite; }
+        @keyframes counterFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+        .goal-percentage { display: flex; align-items: center; gap: 8px; }
+        .percentage-value { font-size: 1.2rem; font-weight: bold; color: var(--success); }
+        .percentage-icon { font-size: 1rem; }
+
+        .progress-bar-container { margin: 15px 0; }
+        .progress-label { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 8px; }
+        .progress-label-left { color: var(--text); opacity: 0.7; }
+        .progress-label-right { color: var(--primary); font-weight: bold; }
+
+        .progress-bar-bg { 
+            background: rgba(0, 0, 0, 0.2); 
+            height: 12px; 
+            border-radius: 10px; 
+            overflow: hidden; 
+            border: 1px solid var(--border);
+        }
+
+        .progress-fill { 
+            background: linear-gradient(90deg, var(--primary) 0%, #2ecc71 100%);
+            height: 100%; 
+            width: 0%; 
+            transition: width 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(39, 174, 96, 0.5);
+        }
+
+        .motivational-message { 
+            margin-top: 15px;
+            padding: 12px 15px;
+            background: linear-gradient(135deg, rgba(39, 174, 96, 0.2) 0%, rgba(46, 204, 113, 0.15) 100%);
+            border-right: 4px solid var(--primary);
+            border-radius: 8px;
+            animation: messageSlideIn 0.5s ease;
+        }
+
+        @keyframes messageSlideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .motivational-text { 
+            font-size: 0.95rem;
+            color: var(--text);
+            font-weight: 500;
+            text-align: right;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .motivational-emoji { font-size: 1.2rem; margin-right: 8px; }
+
+        .achievement-badges { 
+            display: flex; 
+            gap: 8px; 
+            margin-top: 15px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .badge {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+            cursor: pointer;
+            background: var(--input-bg);
+        }
+
+        .badge.unlocked {
+            background: linear-gradient(135deg, var(--primary) 0%, #2ecc71 100%);
+            border-color: var(--primary);
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.5);
+            transform: scale(1);
+            animation: badgeUnlock 0.5s ease;
+        }
+
+        .badge.locked {
+            opacity: 0.4;
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        @keyframes badgeUnlock {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .badge:hover:not(.locked) { transform: scale(1.15); }
+
+        .goal-info-text { 
+            font-size: 0.8rem;
+            opacity: 0.6;
+            text-align: center;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        /* ==== تحسينات قسم إضافة صديق ==== */
+        .friends-wrapper { width: 92%; max-width: 500px; margin: 0 auto; padding: 10px 0 80px; }
+
+        .friends-search-card {
+            background: var(--card);
+            border-radius: 18px;
+            padding: 24px 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+            margin-bottom: 18px;
+        }
+
+        .friends-section-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .friends-section-title i {
+            background: rgba(39, 174, 96, 0.15);
+            padding: 8px;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .search-input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-input-row .auth-input {
+            margin: 0;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .search-icon-btn {
+            flex-shrink: 0;
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            border: none;
+            background: var(--primary);
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+        }
+
+        .search-icon-btn:hover {
+            background: #219150;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(39, 174, 96, 0.4);
+        }
+
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 18px;
+            background: linear-gradient(135deg, rgba(39, 174, 96, 0.12) 0%, rgba(46, 204, 113, 0.07) 100%);
+            border-radius: 16px;
+            margin-top: 18px;
+            border: 2px solid rgba(39, 174, 96, 0.4);
+            gap: 12px;
+            animation: slideUp 0.4s ease;
+            box-shadow: 0 4px 18px rgba(39, 174, 96, 0.15);
+        }
+
+        /* زر الإرسال بعد الإرسال */
+        .btn-sent {
+            background: #3b82f6 !important;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4) !important;
+            cursor: default !important;
+            pointer-events: none;
+        }
+
+        .btn-sent:hover {
+            transform: none !important;
+            background: #3b82f6 !important;
+        }
+
+        /* شارة "تم الإرسال" */
+        .sent-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(59, 130, 246, 0.15);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-top: 4px;
+            animation: slideUp 0.3s ease;
+        }
+
+        .result-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .result-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+            flex-shrink: 0;
+        }
+
+        .result-name {
+            font-weight: bold;
+            font-size: 1rem;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .result-label {
+            font-size: 0.78rem;
+            color: var(--text);
+            opacity: 0.55;
+            margin-top: 2px;
+        }
+
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            transition: 0.3s;
+            flex-shrink: 0;
+        }
+
+        .btn-green { background: var(--primary); box-shadow: 0 4px 12px rgba(39, 174, 96, 0.35); }
+        .btn-green:hover { background: #219150; transform: scale(1.1); box-shadow: 0 6px 16px rgba(39, 174, 96, 0.5); }
+
+        .friends-list-card {
+            background: var(--card);
+            border-radius: 18px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+        }
+
+        .friend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .friend-item:last-child { border-bottom: none; }
+
+        .friend-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+            flex-shrink: 0;
+        }
+
+        .friend-info { flex: 1; min-width: 0; }
+        .friend-name { font-weight: bold; font-size: 0.95rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .friend-id { font-size: 0.78rem; color: var(--text); opacity: 0.5; margin-top: 2px; }
+
+        .no-friends-state {
+            text-align: center;
+            padding: 30px 0;
+            color: var(--text);
+            opacity: 0.45;
+        }
+
+        .no-friends-state i { font-size: 2.5rem; margin-bottom: 10px; display: block; }
+        .no-friends-state p { font-size: 0.9rem; }
+
+        @media (max-width: 360px) {
+            .friends-search-card, .friends-list-card { padding: 16px 14px; }
+            .result-name { font-size: 0.9rem; }
+        }
+        /* ==== مودال المشاركة المحسّن ==== */
+        .share-dest-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 4px;
+        }
+
+        .share-dest-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 22px 10px;
+            border-radius: 16px;
+            border: 2px solid var(--border);
+            background: var(--input-bg);
+            color: var(--text);
+            font-size: 0.95rem;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .share-dest-btn:hover {
+            border-color: var(--primary);
+            background: rgba(39,174,96,0.1);
+            transform: translateY(-3px);
+        }
+
+        .share-dest-btn i {
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+
+        .share-back-btn {
+            background: none;
+            border: none;
+            color: var(--text);
+            opacity: 0.6;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+            padding: 0;
+            margin-bottom: 14px;
+            transition: 0.2s;
+        }
+
+        .share-back-btn:hover { opacity: 1; color: var(--primary); }
+
+        /* ==== شاشة المحادثات ==== */
+        .chats-wrapper { width: 92%; max-width: 500px; margin: 0 auto; padding: 10px 0 80px; }
+
+        .chat-friend-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            background: var(--card);
+            border-radius: 14px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .chat-friend-item:hover {
+            border-color: var(--primary);
+            transform: translateX(-4px);
+            box-shadow: 0 4px 16px rgba(39,174,96,0.15);
+        }
+
+        .chat-friend-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+            flex-shrink: 0;
+        }
+
+        .chat-friend-name {
+            font-weight: bold;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+
+        .chat-friend-sub {
+            font-size: 0.78rem;
+            color: var(--text);
+            opacity: 0.5;
+            margin-top: 3px;
+        }
+
+        /* بطاقات الأصدقاء داخل مودال المشاركة */
+        .share-friend-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 14px;
+            background: var(--input-bg);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border);
+            transition: 0.2s;
+        }
+
+        .share-friend-item:hover { border-color: var(--primary); }
+
+        .share-friend-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .share-friend-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+
+        .share-friend-name {
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: var(--text);
+        }
+
+        .share-friend-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.3s;
+            flex-shrink: 0;
+        }
+
+        .share-friend-btn:hover { background: #219150; }
+        .share-friend-btn.sent { background: #3b82f6; cursor: default; pointer-events: none; }
+
+        /* ==== واجهة تسجيل الدخول ==== */
+        #authScreen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: var(--bg);
+            padding: 20px;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 9999;
+            animation: fadeIn 0.4s ease;
+        }
+
+        #authScreen.hidden { display: none; }
+
+        .auth-container {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card);
+            border-radius: 24px;
+            padding: 36px 28px;
+            border: 1px solid var(--border);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+            animation: slideUp 0.4s ease;
+        }
+
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .auth-logo-icon {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, var(--primary) 0%, #2ecc71 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 14px;
+            box-shadow: 0 8px 24px rgba(39, 174, 96, 0.4);
+        }
+
+        .auth-logo h1 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .auth-logo p {
+            font-size: 0.85rem;
+            color: var(--text);
+            opacity: 0.6;
+            margin-top: 6px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            background: var(--input-bg);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 24px;
+            gap: 4px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text);
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: inherit;
+            opacity: 0.6;
+        }
+
+        .auth-tab.active {
+            background: var(--primary);
+            color: white;
+            opacity: 1;
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+        }
+
+        .auth-form { display: none; }
+        .auth-form.active { display: block; animation: fadeIn 0.3s ease; }
+
+        .auth-input-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text);
+            opacity: 0.8;
+            margin-bottom: 6px;
+            margin-top: 14px;
+        }
+
+        .auth-input-wrapper {
+            position: relative;
+        }
+
+        .auth-input-wrapper .auth-input {
+            padding-right: 44px;
+            margin: 0;
+        }
+
+        .auth-input-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text);
+            opacity: 0.4;
+            font-size: 1rem;
+        }
+
+        .auth-screen-message {
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin: 14px 0 4px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        .auth-screen-message.show { display: block; }
+        .auth-screen-message.success { background: #d4edda; color: #155724; border: 2px solid #c3e6cb; }
+        .auth-screen-message.error   { background: #f8d7da; color: #721c24; border: 2px solid #f5c6cb; }
+        .auth-screen-message.warning { background: #fff3cd; color: #856404; border: 2px solid #ffeeba; }
+
+        .auth-hint {
+            font-size: 0.78rem;
+            color: var(--text);
+            opacity: 0.5;
+            margin-top: 6px;
+            text-align: right;
+        }
+
+        .password-toggle {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text);
+            opacity: 0.5;
+            cursor: pointer;
+            font-size: 0.95rem;
+            padding: 0;
+        }
+
+        .password-toggle:hover { opacity: 0.9; }
+
+        @media (max-width: 360px) {
+            .auth-container { padding: 28px 18px; }
+            .auth-logo h1 { font-size: 1.3rem; }
+        }
+
+
+        .side-menu { position: fixed; top: 0; right: -300px; width: 280px; height: 100%; background: var(--menu-bg); transition: 0.4s; z-index: 5001; color: white; overflow-y: auto; }
+        .side-menu.active { right: 0; }
+        .menu-item { padding: 16px 25px; cursor: pointer; display: flex; align-items: center; gap: 15px; color: #b0b3b8; border-bottom: 1px solid rgba(255,255,255,0.05); transition: 0.2s; }
+        .menu-item:hover { background: rgba(255,255,255,0.05); color: white; }
+        .overlay-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; z-index: 5000; }
+
+        .loading { display: inline-block; width: 14px; height: 14px; border: 2px solid #f3f3f3; border-top: 2px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .bio-area { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-family: inherit; margin: 15px 0; resize: vertical; text-align: right; box-sizing: border-box; min-height: 80px; background: var(--input-bg); color: var(--text); }
+        .bio-area:focus { border-color: var(--primary); box-shadow: 0 0 5px rgba(39, 174, 96, 0.2); }
+
+        .password-section { text-align: right; margin-top: 20px; padding: 15px; background: var(--card); border: 1px solid var(--border); border-radius: 15px; }
+        .password-section label { display: block; font-size: 0.85rem; margin-bottom: 5px; margin-top: 10px; color: var(--text); font-weight: 500; opacity: 0.8; }
+        .pass-input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; box-sizing: border-box; font-family: inherit; background: var(--input-bg); color: var(--text); }
+        .pass-input:focus { border-color: var(--primary); box-shadow: 0 0 5px rgba(39, 174, 96, 0.2); }
+
+        .categories-container { background: var(--card); border-radius: 15px; margin: 12px auto; padding: 20px; width: 92%; max-width: 500px; border: 1px solid var(--border); z-index: 1; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .categories-title { text-align: right; font-size: 1.3rem; font-weight: bold; color: var(--text); margin-bottom: 15px; }
+        .categories-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .category-btn { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border: none; padding: 16px 12px; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 0.95rem; transition: 0.3s; text-align: center; font-family: inherit; }
+        .category-btn:hover { background: linear-gradient(135deg, #5558c8 0%, #7c3aed 100%); transform: translateY(-3px); }
+
+        .share-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); z-index: 6000; align-items: center; justify-content: center; }
+        .share-modal.active { display: flex; }
+        .share-modal-content { background: var(--card); border-radius: 15px; padding: 20px; width: 90%; max-width: 450px; max-height: 80vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3); }
+        .share-modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border); }
+        .share-modal-title { font-size: 1.2rem; font-weight: bold; color: var(--text); margin: 0; }
+        .share-modal-close { background: none; border: none; color: var(--text); font-size: 1.5rem; cursor: pointer; }
+        .share-modal-close:hover { color: var(--danger); }
+        .share-categories-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .share-category-btn { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border: none; padding: 14px 10px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 0.9rem; transition: 0.3s; font-family: inherit; }
+        .share-category-btn:hover { background: linear-gradient(135deg, #5558c8 0%, #7c3aed 100%); transform: translateY(-2px); }
+
+        #fileInput { display: none; }
+        #homeP, #profileP, #friendsP, #requestsP, #categoriesP, #chatsP { padding: 15px 0 80px; }
+
+        .profile-sections { display: flex; flex-direction: column; gap: 0; }
+        .profile-section-header { padding: 15px 20px; background: rgba(39, 174, 96, 0.1); border-top: 1px solid var(--border); font-weight: bold; color: var(--primary); font-size: 0.95rem; display: flex; align-items: center; gap: 8px; margin-top: 10px; border-radius: 10px 10px 0 0; }
+        .profile-section-header:first-child { margin-top: 0; }
+        .profile-section-content { padding: 15px 0; }
+    </style>
+</head>
+<body>
+
+    <!-- ==== شاشة تسجيل الدخول ==== -->
+    <div id="authScreen">
+        <div class="auth-container">
+            <!-- الشعار -->
+            <div class="auth-logo">
+                <div class="auth-logo-icon">🌿</div>
+                <h1>Win-Win Space</h1>
+                <p>منصة المعرفة والتطوير</p>
+            </div>
+
+            <!-- التبويبات -->
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+                <button class="auth-tab" onclick="switchAuthTab('register')">إنشاء حساب</button>
+            </div>
+
+            <!-- رسالة الحالة -->
+            <div id="authMessage" class="auth-screen-message"></div>
+
+            <!-- نموذج تسجيل الدخول -->
+            <div id="loginForm" class="auth-form active">
+                <label class="auth-input-label">اسم المستخدم</label>
+                <div class="auth-input-wrapper">
+                    <i class="fas fa-user auth-input-icon"></i>
+                    <input type="text" id="loginUsername" class="auth-input" placeholder="مثال: oussama127" autocomplete="username" dir="ltr">
+                </div>
+                <label class="auth-input-label">كلمة المرور</label>
+                <div class="auth-input-wrapper">
+                    <i class="fas fa-lock auth-input-icon"></i>
+                    <input type="password" id="loginPassword" class="auth-input" placeholder="••••••••" dir="ltr">
+                    <button class="password-toggle" onclick="togglePassVisibility('loginPassword', this)" type="button">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <button class="auth-btn" style="margin-top:20px" onclick="handleLogin()">
+                    <i class="fas fa-sign-in-alt"></i> دخول
+                </button>
+            </div>
+
+            <!-- نموذج إنشاء الحساب -->
+            <div id="registerForm" class="auth-form">
+                <label class="auth-input-label">اسم المستخدم</label>
+                <div class="auth-input-wrapper">
+                    <i class="fas fa-user auth-input-icon"></i>
+                    <input type="text" id="regUsername" class="auth-input" placeholder="مثال: oussama127" dir="ltr" oninput="validateUsernameInput(this)">
+                </div>
+                <p class="auth-hint">⚠️ يجب أن يحتوي على حروف وأرقام فقط بدون مسافات أو رموز</p>
+
+                <label class="auth-input-label">كلمة المرور</label>
+                <div class="auth-input-wrapper">
+                    <i class="fas fa-lock auth-input-icon"></i>
+                    <input type="password" id="regPassword" class="auth-input" placeholder="••••••••" dir="ltr">
+                    <button class="password-toggle" onclick="togglePassVisibility('regPassword', this)" type="button">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+
+                <label class="auth-input-label">تأكيد كلمة المرور</label>
+                <div class="auth-input-wrapper">
+                    <i class="fas fa-lock auth-input-icon"></i>
+                    <input type="password" id="regConfirmPassword" class="auth-input" placeholder="••••••••" dir="ltr">
+                    <button class="password-toggle" onclick="togglePassVisibility('regConfirmPassword', this)" type="button">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <button class="auth-btn" style="margin-top:20px" onclick="handleRegister()">
+                    <i class="fas fa-user-plus"></i> إنشاء الحساب
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- === قائمة المشاركة === -->
+    <div id="shareModal" class="share-modal">
+        <div class="share-modal-content">
+            <div class="share-modal-header">
+                <h3 class="share-modal-title" id="shareModalTitle">مشاركة المقالة</h3>
+                <button class="share-modal-close" onclick="closeShareModal()">✕</button>
+            </div>
+
+            <!-- الخطوة 1: اختيار الوجهة -->
+            <div id="shareStep1">
+                <div class="share-dest-grid">
+                    <button class="share-dest-btn" onclick="showShareDest('categories')">
+                        <i class="fas fa-th"></i>
+                        الأقسام
+                    </button>
+                    <button class="share-dest-btn" onclick="showShareDest('friends')">
+                        <i class="fas fa-comments"></i>
+                        المحادثات
+                    </button>
+                </div>
+            </div>
+
+            <!-- الخطوة 2: قائمة الأقسام -->
+            <div id="shareStep2Categories" style="display:none;">
+                <button class="share-back-btn" onclick="backToShareStep1()">
+                    <i class="fas fa-arrow-right"></i> رجوع
+                </button>
+                <div class="share-categories-grid" id="shareCategoriesGrid"></div>
+            </div>
+
+            <!-- الخطوة 2: قائمة الأصدقاء -->
+            <div id="shareStep2Friends" style="display:none;">
+                <button class="share-back-btn" onclick="backToShareStep1()">
+                    <i class="fas fa-arrow-right"></i> رجوع
+                </button>
+                <div id="shareFriendsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- === التطبيق الرئيسي === -->
+    <div id="app">
+        <div class="navbar">
+            <div onclick="toggleMenu()" style="cursor:pointer;"><i class="fas fa-bars fa-lg"></i></div>
+            <b id="mainTitle">الرئيسية</b>
+            <img id="navAvatar" src="" class="nav-avatar" onclick="nav('profile')">
+        </div>
+
+        <div id="homeP" class="page-section active">
+            <div class="post-card">
+                <input type="text" id="postTitle" class="auth-input" placeholder="عنوان المقال...">
+                <textarea id="postB" class="auth-input" rows="4" placeholder="بماذا تفكر؟" style="resize:none;"></textarea>
+                <button onclick="publish()" class="auth-btn">نشر</button>
+            </div>
+            <div id="feed"></div>
+        </div>
+
+        <div id="profileP" class="page-section">
+            <div class="profile-card">
+                <div id="profileMessage" class="auth-message"></div>
+
+                <!-- === قسم الصورة والاسم === -->
+                <div class="profile-section-content">
+                    <div class="avatar-wrapper" onclick="document.getElementById('fileInput').click()">
+                        <img id="pAvatar" src="" class="avatar-img">
+                        <div class="edit-pic"><i class="fas fa-camera"></i></div>
+                    </div>
+                    <input type="file" id="fileInput" accept="image/*" onchange="previewFile()">
+                    <div class="name-container">
+                        <h2 id="userNameDisplay" style="margin:0">...</h2>
+                        <input type="text" id="userNameInput" class="auth-input">
+                        <i class="fas fa-pen edit-name-btn" onclick="toggleNameField()"></i>
+                    </div>
+                </div>
+
+                <!-- === السيرة الذاتية === -->
+                <div class="profile-section-header"><i class="fas fa-align-left"></i> السيرة الذاتية</div>
+                <div class="profile-section-content">
+                    <textarea id="pBio" class="bio-area" placeholder="السيرة الذاتية..."></textarea>
+                </div>
+
+                <!-- === الإحصائيات === -->
+                <div class="profile-section-header"><i class="fas fa-chart-bar"></i> الإحصائيات</div>
+                <div class="profile-section-content">
+                    <div class="stats-container">
+                        <div class="stat-card"><span id="postCount" class="stat-num">0</span><span class="stat-label">المقالات</span></div>
+                        <div class="stat-card"><span class="stat-num">عام</span><span class="stat-label">التصنيف</span></div>
+                    </div>
+                </div>
+
+                <!-- === نظام الهدف الأسبوعي المحسّن === -->
+                <div class="profile-section-header"><i class="fas fa-trophy"></i> هدفك الأسبوعي</div>
+                <div class="goal-section">
+                    <div class="goal-header">
+                        <div class="goal-icon" id="goalEmoji">🚀</div>
+                        <div class="goal-title">
+                            <h3>هدف الأسبوع</h3>
+                            <div class="goal-subtitle">نشر 5 مقالات لتحقيق الهدف</div>
+                        </div>
+                    </div>
+
+                    <div class="goal-counter">
+                        <div class="counter-display">
+                            <span class="counter-icon" id="goalCounterIcon">📝</span>
+                            <span class="counter-numbers"><span id="currentGoal">0</span>/<span id="maxGoal">5</span></span>
+                        </div>
+                        <div class="goal-percentage">
+                            <span class="percentage-icon">✨</span>
+                            <span class="percentage-value"><span id="goalPercent">0</span>%</span>
+                        </div>
+                    </div>
+
+                    <div class="progress-bar-container">
+                        <div class="progress-label">
+                            <span class="progress-label-left">التقدم</span>
+                            <span class="progress-label-right" id="progressStatus">بدء قوي</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div id="goalBar" class="progress-fill"></div>
+                        </div>
+                    </div>
+
+                    <div class="motivational-message">
+                        <p class="motivational-text">
+                            <span class="motivational-emoji" id="motivationEmoji">🌟</span>
+                            <span id="motivationText">انطلق وابدأ رحلتك! كل مقالة تنشرها هي خطوة نحو النجاح.</span>
+                        </p>
+                    </div>
+
+                    <div class="achievement-badges">
+                        <div class="badge unlocked" title="بداية جيدة" data-level="0">🎯</div>
+                        <div class="badge" id="badge1" title="مقالة واحدة" data-level="1">⭐</div>
+                        <div class="badge" id="badge2" title="مقالتان" data-level="2">💪</div>
+                        <div class="badge" id="badge3" title="ثلاث مقالات" data-level="3">🔥</div>
+                        <div class="badge" id="badge4" title="أربع مقالات" data-level="4">🎊</div>
+                        <div class="badge" id="badge5" title="الهدف الكامل!" data-level="5">👑</div>
+                    </div>
+
+                    <div class="goal-info-text">يتم تحديث الهدف تلقائياً مع كل مقالة جديدة</div>
+                </div>
+
+                <!-- === قسم كلمة المرور === -->
+                <div class="profile-section-header"><i class="fas fa-lock"></i> الأمان وكلمة المرور</div>
+                <div class="password-section">
+                    <label>كلمة المرور الحالية</label>
+                    <input type="password" id="currentPassword" class="pass-input">
+                    <label>كلمة المرور الجديدة</label>
+                    <input type="password" id="newPassword" class="pass-input" oninput="checkPasswordStrength()">
+                    <div class="password-strength" id="passwordStrength"><div class="password-strength-fill" id="passwordStrengthFill"></div></div>
+                    <small id="strengthText" class="strength-text"></small>
+                    <label>تأكيد كلمة المرور</label>
+                    <input type="password" id="confirmPassword" class="pass-input">
+                </div>
+
+                <!-- === زر الحفظ === -->
+                <button class="auth-btn" style="margin-top:20px" onclick="saveProfileData()">💾 حفظ التعديلات</button>
+            </div>
+        </div>
+
+        <div id="friendsP" class="page-section">
+            <div class="friends-wrapper">
+                <!-- بطاقة البحث -->
+                <div class="friends-search-card">
+                    <div class="friends-section-title">
+                        <i class="fas fa-user-plus"></i>
+                        إضافة صديق جديد
+                    </div>
+                    <div class="search-input-row">
+                        <input type="text" id="searchUID" class="auth-input" placeholder="ابحث باسم المستخدم..." oninput="onSearchInput()">
+                        <button class="search-icon-btn" onclick="searchFriend()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <!-- نتيجة البحث -->
+                    <div id="searchRes" style="display:none;" class="search-result-item">
+                        <div class="result-info">
+                            <img id="resImg" src="" class="result-avatar">
+                            <div>
+                                <div id="resName" class="result-name"></div>
+                                <div id="resLabel" class="result-label">مستخدم في Win-Win Space</div>
+                            </div>
+                        </div>
+                        <button id="addBtn" class="icon-btn btn-green" onclick="sendReq()" title="إرسال طلب صداقة">
+                            <i id="btnIcon" class="fas fa-user-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- قائمة الأصدقاء -->
+                <div class="friends-list-card">
+                    <div class="friends-section-title">
+                        <i class="fas fa-users"></i>
+                        أصدقاؤك
+                    </div>
+                    <div id="friendsList">
+                        <div class="no-friends-state">
+                            <i class="fas fa-user-friends"></i>
+                            <p>لا يوجد أصدقاء حتى الآن</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="requestsP" class="page-section">
+            <h3 style="text-align: center; margin-top: 20px;">طلبات الصداقة</h3>
+            <div id="reqList" style="width: 92%; max-width: 500px; margin: 0 auto;"></div>
+        </div>
+
+        <div id="categoriesP" class="page-section">
+            <div class="categories-container">
+                <h2 class="categories-title">تصفح حسب الأقسام</h2>
+                <div class="categories-grid" id="categoriesGrid"></div>
+            </div>
+            <div id="categoryArticles"></div>
+        </div>
+
+        <!-- === صفحة المحادثات === -->
+        <div id="chatsP" class="page-section">
+            <div class="chats-wrapper">
+                <div class="friends-list-card">
+                    <div class="friends-section-title">
+                        <i class="fas fa-comments"></i>
+                        المحادثات
+                    </div>
+                    <div id="chatsFriendsList">
+                        <div class="no-friends-state">
+                            <i class="fas fa-comment-dots"></i>
+                            <p>لا توجد محادثات بعد</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- القائمة -->
+    <div class="overlay-bg" id="menuOverlay" onclick="closeMenu()"></div>
+    <div class="side-menu" id="menu">
+        <div style="padding:40px 20px 20px; border-bottom:1px solid #3a3b3c; display:flex; align-items:center; gap:10px;">
+            <img id="sideAvatar" src="" style="width:40px; height:40px; border-radius:50%; border: 2px solid var(--primary);">
+            <span id="sideName">...</span>
+        </div>
+        <div class="menu-item" onclick="nav('home')"><i class="fas fa-home"></i> الرئيسية</div>
+        <div class="menu-item" onclick="nav('profile')"><i class="fas fa-user-circle"></i> الملف الشخصي</div>
+        <div class="menu-item" onclick="nav('friends')"><i class="fas fa-user-plus"></i> إضافة صديق</div>
+        <div class="menu-item" onclick="nav('requests')"><i class="fas fa-bell"></i> طلبات الصداقة</div>
+        <div class="menu-item" onclick="nav('categories')"><i class="fas fa-th"></i> الأقسام</div>
+        <div class="menu-item" onclick="nav('chats')"><i class="fas fa-comments"></i> المحادثات</div>
+        <div class="menu-item" onclick="toggleTheme()"><i class="fas fa-moon"></i> المظهر</div>
+        <div class="menu-item" onclick="handleLogout()" style="color:#e74c3c; margin-top:auto;"><i class="fas fa-sign-out-alt" style="color:#e74c3c;"></i> تسجيل الخروج</div>
+    </div>
+
+<script>
+    const firebaseConfig = { 
+        apiKey: "AIzaSyD7HxPBpPH3FJcLLd__jK6z9...",
+        databaseURL: "https://win-win-space-default-rtdb.firebaseio.com" 
+    };
+
+    try {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    } catch(e) { console.error('Firebase error:', e); }
+
+    const db = firebase.database();
+    let user = null;
+    let theme = localStorage.getItem("win_theme") || "dark";
+    let currentSharePostId = null;
+
+    const categories = {
+        'novels': 'روايات', 'religious': 'كتب دينية', 'development': 'تنمية بشرية',
+        'literature': 'أدب عربي', 'sports': 'رياضة', 'philosophy': 'فلسفة',
+        'psychology': 'علم النفس', 'history': 'تاريخ', 'languages': 'لغات', 'health': 'صحة'
+    };
+
+    const pageNames = {
+        'home': 'الرئيسية', 'profile': 'الملف الشخصي', 'friends': 'إضافة صديق',
+        'requests': 'طلبات الصداقة', 'categories': 'الأقسام', 'chats': 'المحادثات'
+    };
+
+    // === رسائل تحفيزية مخصصة لكل مستوى ===
+    const motivationalMessages = {
+        0: {
+            text: "انطلق وابدأ رحلتك! كل مقالة تنشرها هي خطوة نحو النجاح.",
+            emoji: "🌟"
+        },
+        1: {
+            text: "عظيم! 🎉 لقد كتبت مقالتك الأولى. الآن تابع الزخم!",
+            emoji: "🚀"
+        },
+        2: {
+            text: "رائع جداً! 💪 أنت في منتصف الطريق. لا تتوقف الآن!",
+            emoji: "⚡"
+        },
+        3: {
+            text: "ممتاز! 🔥 ثلاث مقالات منجزة. مقالتان فقط تفصلك عن النجاح!",
+            emoji: "🎯"
+        },
+        4: {
+            text: "أنت قريب جداً! 🏆 مقالة واحدة فقط تبقيك عن تحقيق الهدف!",
+            emoji: "✨"
+        },
+        5: {
+            text: "تهانيناتنا! 👑 لقد حققت هدفك الأسبوعي! أنت نجم!",
+            emoji: "👏"
+        }
+    };
+
+    // === تحديث الرسالة التحفيزية والشارات ===
+    function updateMotivationalContent(count) {
+        const msg = motivationalMessages[count] || motivationalMessages[0];
+        
+        document.getElementById('motivationEmoji').textContent = msg.emoji;
+        document.getElementById('motivationText').textContent = msg.text;
+
+        // تحديث الشارات
+        for (let i = 1; i <= 5; i++) {
+            const badge = document.getElementById(`badge${i}`);
+            if (i <= count) {
+                badge.classList.add('unlocked');
+                badge.classList.remove('locked');
+            } else {
+                badge.classList.remove('unlocked');
+                badge.classList.add('locked');
+            }
+        }
+
+        // تغيير الإيموجي الرئيسي حسب التقدم
+        const emojiMap = {
+            0: '🚀', 1: '📝', 2: '✍️', 3: '🔥', 4: '⭐', 5: '👑'
+        };
+        document.getElementById('goalEmoji').textContent = emojiMap[count] || '🚀';
+    }
+
+    document.documentElement.setAttribute('data-theme', theme);
+
+    window.addEventListener('DOMContentLoaded', () => {
+        loadCategoriesGrid();
+        // التحقق من جلسة محفوظة
+        const savedUser = localStorage.getItem('win_user');
+        const savedPw   = localStorage.getItem('win_pw');
+        if (savedUser && savedPw) {
+            db.ref('users/' + savedUser).once('value', s => {
+                if (s.exists() && s.val().pw === savedPw) {
+                    user = { id: savedUser };
+                    enterApp();
+                } else {
+                    showAuthScreen();
+                }
+            });
+        } else {
+            showAuthScreen();
+        }
+    });
+
+    function showAuthScreen() {
+        document.getElementById('authScreen').classList.remove('hidden');
+        document.getElementById('app').style.display = 'none';
+    }
+
+    function enterApp() {
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('app').style.display = 'block';
+        initializeApp();
+    }
+
+    function initializeApp() {
+        loadUserData();
+        loadPosts();
+        listenReq();
+        loadFriends();
+        loadChatsFriends();
+    }
+
+    // ==== دوال تسجيل الدخول والتسجيل ====
+
+    function switchAuthTab(tab) {
+        document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+        if (tab === 'login') {
+            document.querySelectorAll('.auth-tab')[0].classList.add('active');
+            document.getElementById('loginForm').classList.add('active');
+        } else {
+            document.querySelectorAll('.auth-tab')[1].classList.add('active');
+            document.getElementById('registerForm').classList.add('active');
+        }
+        clearAuthMessage();
+    }
+
+    function showAuthMessage(text, type) {
+        const msg = document.getElementById('authMessage');
+        msg.textContent = text;
+        msg.className = 'auth-screen-message show ' + type;
+    }
+
+    function clearAuthMessage() {
+        const msg = document.getElementById('authMessage');
+        msg.className = 'auth-screen-message';
+    }
+
+    function validateUsernameInput(input) {
+        input.value = input.value.replace(/[^a-zA-Z0-9]/g, '');
+    }
+
+    function togglePassVisibility(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.className = 'fas fa-eye-slash';
+        } else {
+            input.type = 'password';
+            icon.className = 'fas fa-eye';
+        }
+    }
+
+    function handleLogin() {
+        const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+        const password = document.getElementById('loginPassword').value;
+        const usernameRegex = /^[a-zA-Z0-9]+$/;
+
+        if (!username || !password) {
+            showAuthMessage('⚠️ يرجى ملء جميع الحقول', 'warning'); return;
+        }
+        if (!usernameRegex.test(username)) {
+            showAuthMessage('⚠️ اسم المستخدم يجب أن يحتوي على حروف وأرقام فقط', 'warning'); return;
+        }
+
+        db.ref('users/' + username).once('value', s => {
+            if (!s.exists()) {
+                showAuthMessage('❌ اسم المستخدم غير موجود', 'error'); return;
+            }
+            if (s.val().pw !== password) {
+                showAuthMessage('❌ كلمة المرور غير صحيحة', 'error'); return;
+            }
+            // تسجيل الدخول بنجاح
+            localStorage.setItem('win_user', username);
+            localStorage.setItem('win_pw', password);
+            user = { id: username };
+            showAuthMessage('✓ مرحباً بك! جارٍ التحميل...', 'success');
+            setTimeout(() => enterApp(), 900);
+        });
+    }
+
+    function handleRegister() {
+        const username = document.getElementById('regUsername').value.trim().toLowerCase();
+        const password = document.getElementById('regPassword').value;
+        const confirm  = document.getElementById('regConfirmPassword').value;
+        const usernameRegex = /^[a-zA-Z0-9]+$/;
+
+        if (!username || !password || !confirm) {
+            showAuthMessage('⚠️ يرجى ملء جميع الحقول', 'warning'); return;
+        }
+        if (!usernameRegex.test(username)) {
+            showAuthMessage('⚠️ اسم المستخدم يجب أن يحتوي على حروف وأرقام فقط بدون رموز أو مسافات', 'warning'); return;
+        }
+        if (username.length < 3) {
+            showAuthMessage('⚠️ اسم المستخدم يجب أن يكون 3 أحرف على الأقل', 'warning'); return;
+        }
+        if (password.length < 6) {
+            showAuthMessage('⚠️ كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'warning'); return;
+        }
+        if (password !== confirm) {
+            showAuthMessage('❌ كلمتا المرور غير متطابقتين', 'error'); return;
+        }
+
+        // التحقق من عدم وجود المستخدم مسبقاً
+        db.ref('users/' + username).once('value', s => {
+            if (s.exists()) {
+                showAuthMessage('❌ اسم المستخدم مأخوذ، يرجى اختيار اسم آخر', 'error'); return;
+            }
+            // إنشاء الحساب
+            const newUser = {
+                pw: password,
+                name: username,
+                pic: 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + username,
+                bio: '',
+                createdAt: Date.now()
+            };
+            db.ref('users/' + username).set(newUser).then(() => {
+                localStorage.setItem('win_user', username);
+                localStorage.setItem('win_pw', password);
+                user = { id: username };
+                showAuthMessage('✓ تم إنشاء الحساب بنجاح! جارٍ التحميل...', 'success');
+                setTimeout(() => enterApp(), 900);
+            }).catch(err => {
+                showAuthMessage('❌ حدث خطأ: ' + err.message, 'error');
+            });
+        });
+    }
+
+    function showMessage(text, type = 'info', duration = 4000) {
+        const msg = document.getElementById('profileMessage');
+        msg.textContent = text;
+        msg.className = `auth-message show ${type}`;
+        if (duration > 0) setTimeout(() => msg.classList.remove('show'), duration);
+    }
+
+    function loadUserData() {
+        db.ref('users/' + user.id).on('value', s => {
+            const d = s.val();
+            if (!d) {
+                const defaultData = {
+                    pw: "guest",
+                    name: "المستخدم",
+                    pic: "https://api.dicebear.com/7.x/avataaars/svg?seed=" + user.id,
+                    bio: "",
+                    createdAt: Date.now()
+                };
+                db.ref('users/' + user.id).set(defaultData);
+                loadUserData();
+                return;
+            }
+            document.getElementById('sideName').innerText = d.name;
+            document.getElementById('userNameDisplay').innerText = d.name;
+            document.getElementById('userNameInput').value = d.name;
+            document.getElementById('navAvatar').src = d.pic;
+            document.getElementById('sideAvatar').src = d.pic;
+            document.getElementById('pAvatar').src = d.pic;
+            document.getElementById('pBio').value = d.bio || "";
+        });
+    }
+
+    function updatePageTitle(pageName) {
+        const title = document.getElementById('mainTitle');
+        title.style.opacity = '0';
+        setTimeout(() => { title.textContent = pageNames[pageName] || 'الرئيسية'; title.style.opacity = '1'; }, 100);
+    }
+
+    function publish() {
+        const title = document.getElementById('postTitle').value.trim();
+        const body = document.getElementById('postB').value.trim();
+        if (!title && !body) { showMessage('اكتب محتوى', 'warning'); return; }
+        db.ref('posts').push({title, body, owner: user.id, time: Date.now()});
+        document.getElementById('postTitle').value = "";
+        document.getElementById('postB').value = "";
+        showMessage('✓ نشر بنجاح!', 'success', 2000);
+    }
+
+    function loadPosts() {
+        db.ref('posts').on('value', s => {
+            let posts = []; let ids = [];
+            s.forEach(c => { if (c.val().owner === user.id) { posts.push(c.val()); ids.push(c.key); } });
+            posts.sort((a, b) => b.time - a.time);
+            ids.sort((a, b) => s.child(b).val().time - s.child(a).val().time);
+
+            const count = posts.length;
+            document.getElementById('postCount').innerText = count;
+            document.getElementById('currentGoal').innerText = count;
+            
+            const prog = Math.min((count / 5) * 100, 100);
+            document.getElementById('goalBar').style.width = prog + "%";
+            document.getElementById('goalPercent').innerText = Math.floor(prog);
+
+            // تحديث الرسالة التحفيزية والشارات
+            updateMotivationalContent(Math.min(count, 5));
+
+            // تحديث حالة التقدم
+            const statusTexts = ['بدء قوي', 'بداية جيدة', 'منتصف الطريق', 'قريب جداً', 'قريب جداً جداً', 'مكتمل! 🎉'];
+            document.getElementById('progressStatus').textContent = statusTexts[Math.min(count, 5)];
+
+            let html = count ? ids.map((id, i) => `<div class="article-card">
+                <div class="article-header"><div><h3 class="article-title">${posts[i].title || 'بدون'}</h3></div>
+                <div class="article-buttons">
+                    <button class="share-article-btn" onclick="openShareModal('${id}')"><i class="fas fa-share-alt"></i></button>
+                    <button class="delete-article-btn" onclick="deleteArticle('${id}')"><i class="fas fa-trash-alt"></i></button>
+                </div></div>
+                ${posts[i].title ? '<div class="article-divider"></div>' : ''}
+                <div class="article-body">${posts[i].body}</div>
+                <div class="article-footer">${new Date(posts[i].time).toLocaleDateString('ar-SA')}</div>
+                <div class="comments-section">
+                    <div class="comments-header"><i class="fas fa-comments"></i> التعليقات</div>
+                    <div class="comment-input-group">
+                        <input type="text" class="comment-input" id="commentInput_${id}" placeholder="تعليق...">
+                        <button class="comment-submit-btn" onclick="addComment('${id}')"><i class="fas fa-send"></i></button>
+                    </div>
+                    <div class="comments-list" id="commentsList_${id}"></div>
+                </div>
+            </div>`).join('') : `<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-feather"></i></div><p class="empty-state-text">لا توجد مقالات</p></div>`;
+
+            document.getElementById('feed').innerHTML = html;
+            ids.forEach(id => loadComments(id));
+        });
+    }
+
+    function deleteArticle(id) {
+        if (confirm('حذف؟')) { db.ref('posts/' + id).remove(); db.ref('comments/' + id).remove(); }
+    }
+
+    function addComment(postId) {
+        const input = document.getElementById(`commentInput_${postId}`);
+        const text = input.value.trim();
+        if (!text) { showMessage('تعليق', 'warning'); return; }
+        db.ref(`comments/${postId}`).push({text, author: user.id, time: Date.now()});
+        input.value = '';
+    }
+
+    function loadComments(postId) {
+        db.ref(`comments/${postId}`).on('value', snapshot => {
+            const list = document.getElementById(`commentsList_${postId}`);
+            if (!snapshot.exists()) { list.innerHTML = '<div class="no-comments">لا توجد</div>'; return; }
+            let comments = []; let ids = [];
+            snapshot.forEach(c => { comments.push(c.val()); ids.push(c.key); });
+            comments.sort((a, b) => a.time - b.time);
+            ids.sort((a, b) => snapshot.child(a).val().time - snapshot.child(b).val().time);
+            list.innerHTML = ids.map((id, i) => `<div class="comment-item">
+                <div class="comment-header"><span class="comment-author">${comments[i].author}</span>
+                <span class="comment-time">${new Date(comments[i].time).toLocaleTimeString('ar-SA')}</span></div>
+                <div class="comment-text">${comments[i].text}</div>
+                <button class="delete-comment-btn" onclick="deleteComment('${postId}', '${id}')"><i class="fas fa-trash"></i> حذف</button>
+            </div>`).join('');
+        });
+    }
+
+    function deleteComment(postId, commentId) {
+        if (confirm('حذف؟')) db.ref(`comments/${postId}/${commentId}`).remove();
+    }
+
+    function openShareModal(postId) {
+        currentSharePostId = postId;
+        backToShareStep1();
+        document.getElementById('shareModal').classList.add('active');
+    }
+
+    function closeShareModal() {
+        document.getElementById('shareModal').classList.remove('active');
+        currentSharePostId = null;
+    }
+
+    function backToShareStep1() {
+        document.getElementById('shareStep1').style.display = 'block';
+        document.getElementById('shareStep2Categories').style.display = 'none';
+        document.getElementById('shareStep2Friends').style.display = 'none';
+        document.getElementById('shareModalTitle').textContent = 'مشاركة المقالة';
+    }
+
+    function showShareDest(dest) {
+        document.getElementById('shareStep1').style.display = 'none';
+        if (dest === 'categories') {
+            document.getElementById('shareModalTitle').textContent = 'اختر قسماً للنشر';
+            document.getElementById('shareStep2Categories').style.display = 'block';
+            loadShareCategoriesGrid();
+        } else {
+            document.getElementById('shareModalTitle').textContent = 'أرسل إلى صديق';
+            document.getElementById('shareStep2Friends').style.display = 'block';
+            loadShareFriendsList();
+        }
+    }
+
+    function loadShareFriendsList() {
+        const container = document.getElementById('shareFriendsList');
+        container.innerHTML = '<p style="text-align:center;opacity:0.5;padding:10px">جارٍ التحميل...</p>';
+        db.ref('friends/' + user.id).once('value', s => {
+            if (!s.exists() || !s.val()) {
+                container.innerHTML = '<div class="no-friends-state"><i class="fas fa-user-friends"></i><p>لا يوجد أصدقاء بعد</p></div>';
+                return;
+            }
+            const keys = Object.keys(s.val());
+            let loaded = 0; const results = {};
+            keys.forEach(fid => {
+                db.ref('users/' + fid).once('value', fs => {
+                    results[fid] = fs.val();
+                    loaded++;
+                    if (loaded === keys.length) {
+                        container.innerHTML = keys.map(id => {
+                            const f = results[id];
+                            const name = f ? f.name : id;
+                            const pic = f ? f.pic : 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + id;
+                            return '<div class="share-friend-item"><div class="share-friend-info"><img src="' + pic + '" class="share-friend-avatar"><span class="share-friend-name">' + name + '</span></div><button class="share-friend-btn" onclick="shareToFriend('' + id + '', this)"><i class="fas fa-paper-plane"></i> إرسال</button></div>';
+                        }).join('');
+                    }
+                });
+            });
+        });
+    }
+
+    async function shareToFriend(friendId, btn) {
+        if (!currentSharePostId) return;
+        try {
+            const postSnap = await db.ref('posts/' + currentSharePostId).once('value');
+            const post = postSnap.val();
+            if (!post) { showMessage('المقالة غير موجودة', 'error'); return; }
+            const msgKey = db.ref('chats/' + user.id + '_' + friendId).push().key;
+            const msgData = { postId: currentSharePostId, post, from: user.id, to: friendId, time: Date.now(), type: 'article' };
+            await db.ref('chats/' + user.id + '_' + friendId + '/' + msgKey).set(msgData);
+            await db.ref('chats/' + friendId + '_' + user.id + '/' + msgKey).set(msgData);
+            btn.innerHTML = '<i class="fas fa-check"></i> تم الإرسال';
+            btn.classList.add('sent');
+            setTimeout(() => closeShareModal(), 1200);
+        } catch(e) { showMessage('حدث خطأ: ' + e.message, 'error'); }
+    }
+
+    function loadCategoriesGrid() {
+        const html = Object.entries(categories).map(([k, n]) => `<button class="category-btn" onclick="selectCategory('${k}')">${n}</button>`).join('');
+        const grid = document.getElementById('categoriesGrid');
+        if (grid) grid.innerHTML = html;
+    }
+
+    function loadShareCategoriesGrid() {
+        const html = Object.entries(categories).map(([k, n]) => `<button class="share-category-btn" onclick="shareToCategory('${k}')">${n}</button>`).join('');
+        document.getElementById('shareCategoriesGrid').innerHTML = html;
+    }
+
+    function loadChatsFriends() {
+        db.ref('friends/' + user.id).on('value', s => {
+            const list = document.getElementById('chatsFriendsList');
+            if (!s.exists() || !s.val()) {
+                list.innerHTML = '<div class="no-friends-state"><i class="fas fa-comment-dots"></i><p>لا توجد محادثات بعد</p></div>';
+                return;
+            }
+            const keys = Object.keys(s.val());
+            let loaded = 0; const results = {};
+            keys.forEach(fid => {
+                db.ref('users/' + fid).once('value', fs => {
+                    results[fid] = fs.val();
+                    loaded++;
+                    if (loaded === keys.length) {
+                        list.innerHTML = keys.map(id => {
+                            const f = results[id];
+                            const name = f ? f.name : id;
+                            const pic = f ? f.pic : 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + id;
+                            return '<div class="chat-friend-item" onclick="openChat('' + id + '', '' + name + '', '' + pic + '')"><img src="' + pic + '" class="chat-friend-avatar"><div><div class="chat-friend-name">' + name + '</div><div class="chat-friend-sub">اضغط لعرض المحادثة</div></div></div>';
+                        }).join('');
+                    }
+                });
+            });
+        });
+    }
+
+    function openChat(friendId, friendName, friendPic) {
+        showMessage('محادثة مع ' + friendName + ' — قريباً!', 'success', 2500);
+    }
+
+    async function shareToCategory(categoryKey) {
+        if (!currentSharePostId) return;
+        try {
+            const postSnapshot = await db.ref('posts/' + currentSharePostId).once('value');
+            const post = postSnapshot.val();
+            if (!post) { showMessage('غير موجودة', 'error'); return; }
+            await db.ref(`categories/${categoryKey}/${currentSharePostId}`).set(post);
+            const commentsSnapshot = await db.ref(`comments/${currentSharePostId}`).once('value');
+            if (commentsSnapshot.exists()) await db.ref(`categoryComments/${categoryKey}/${currentSharePostId}`).set(commentsSnapshot.val());
+            showMessage(`✓ نُشر في: ${categories[categoryKey]}`, 'success', 2000);
+            closeShareModal();
+            loadCategoryArticles(categoryKey);
+        } catch(error) {
+            showMessage('خطأ: ' + error.message, 'error');
+        }
+    }
+
+    function selectCategory(categoryKey) {
+        loadCategoryArticles(categoryKey);
+    }
+
+    function loadCategoryArticles(categoryKey) {
+        db.ref(`categories/${categoryKey}`).on('value', snapshot => {
+            const articlesDiv = document.getElementById('categoryArticles');
+            if (!snapshot.exists()) {
+                articlesDiv.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-feather"></i></div><p class="empty-state-text">لا توجد مقالات</p></div>`;
+                return;
+            }
+            let articles = []; let ids = [];
+            snapshot.forEach(c => { articles.push(c.val()); ids.push(c.key); });
+            articles.sort((a, b) => b.time - a.time);
+            ids.sort((a, b) => snapshot.child(b).val().time - snapshot.child(a).val().time);
+            articlesDiv.innerHTML = ids.map((id, i) => `<div class="article-card">
+                <h3 class="article-title">${articles[i].title || 'بدون'}</h3>
+                ${articles[i].title ? '<div class="article-divider"></div>' : ''}
+                <div class="article-body">${articles[i].body}</div>
+                <div class="article-footer">من: ${articles[i].owner}</div>
+            </div>`).join('');
+        });
+    }
+
+    function toggleNameField() {
+        const display = document.getElementById('userNameDisplay');
+        const input = document.getElementById('userNameInput');
+        const icon = document.querySelector('.edit-name-btn');
+        if (input.style.display === "none" || !input.style.display) {
+            input.style.display = "block";
+            display.style.display = "none";
+            icon.className = "fas fa-check edit-name-btn";
+            input.focus();
+        } else {
+            display.innerText = input.value;
+            input.style.display = "none";
+            display.style.display = "block";
+            icon.className = "fas fa-pen edit-name-btn";
+        }
+    }
+
+    function previewFile() {
+        const file = document.getElementById('fileInput').files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onloadend = () => document.getElementById('pAvatar').src = reader.result;
+        reader.readAsDataURL(file);
+    }
+
+    function saveProfileData() {
+        const bio = document.getElementById('pBio').value;
+        const pic = document.getElementById('pAvatar').src;
+        const name = document.getElementById('userNameDisplay').innerText;
+        db.ref('users/' + user.id).update({bio, pic, name});
+        showMessage('✓ تم حفظ التعديلات بنجاح!', 'success', 2000);
+    }
+
+    function checkPasswordStrength() {
+        const pwd = document.getElementById('newPassword').value;
+        const bar = document.getElementById('passwordStrength');
+        const fill = document.getElementById('passwordStrengthFill');
+        const text = document.getElementById('strengthText');
+
+        if (!pwd) { bar.classList.remove('show'); text.classList.remove('show'); return; }
+        bar.classList.add('show');
+        text.classList.add('show');
+
+        let strength = pwd.length >= 6 ? 25 : 0;
+        strength += pwd.length >= 10 ? 25 : 0;
+        strength += /[a-z]/.test(pwd) && /[A-Z]/.test(pwd) ? 25 : 0;
+        strength += /[0-9]/.test(pwd) ? 25 : 0;
+
+        fill.style.width = strength + '%';
+        if (strength <= 25) { fill.style.background = '#e74c3c'; text.textContent = 'ضعيفة'; }
+        else if (strength <= 50) { fill.style.background = '#f39c12'; text.textContent = 'متوسطة'; }
+        else if (strength <= 75) { fill.style.background = '#27ae60'; text.textContent = 'قوية'; }
+        else { fill.style.background = '#219150'; text.textContent = 'قوية جداً'; }
+    }
+
+    function searchFriend() {
+        const q = document.getElementById('searchUID').value.trim().toLowerCase();
+        if (!q || q === user.id) return;
+
+        // إعادة تعيين الزر عند كل بحث جديد
+        const btn = document.getElementById('addBtn');
+        const icon = document.getElementById('btnIcon');
+        btn.classList.remove('btn-sent');
+        btn.classList.add('btn-green');
+        btn.title = 'إرسال طلب صداقة';
+        icon.className = 'fas fa-user-plus';
+
+        db.ref('users/' + q).once('value', s => {
+            if (s.exists()) {
+                document.getElementById('resName').innerText = s.val().name;
+                document.getElementById('resImg').src = s.val().pic;
+                const label = document.getElementById('resLabel');
+                if (label) label.innerHTML = 'مستخدم في Win-Win Space';
+                document.getElementById('searchRes').style.display = 'flex';
+            } else {
+                document.getElementById('searchRes').style.display = 'none';
+                showMessage("⚠️ المستخدم غير موجود", 'warning');
+            }
+        });
+    }
+
+    function sendReq() {
+        const q = document.getElementById('searchUID').value.trim().toLowerCase();
+        if (!q) return;
+        db.ref('requests/' + q + '/' + user.id).set({time: Date.now()});
+
+        // إظهار حالة النجاح ثم إخفاء البطاقة
+        const btn = document.getElementById('addBtn');
+        const icon = document.getElementById('btnIcon');
+        const label = document.getElementById('resLabel');
+        const card = document.getElementById('searchRes');
+
+        btn.classList.remove('btn-green');
+        btn.classList.add('btn-sent');
+        btn.title = 'تم إرسال الطلب';
+        icon.className = 'fas fa-check';
+
+        if (label) {
+            label.innerHTML = 'مستخدم في Win-Win Space <span class="sent-badge"><i class="fas fa-paper-plane"></i> تم إرسال الطلب</span>';
+        }
+
+        // إخفاء البطاقة بعد ثانية ونصف مع تأثير انتقالي
+        setTimeout(() => {
+            card.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(-8px)';
+            setTimeout(() => {
+                card.style.display = 'none';
+                card.style.opacity = '';
+                card.style.transform = '';
+                card.style.transition = '';
+                document.getElementById('searchUID').value = '';
+                // إعادة تعيين الزر
+                btn.classList.remove('btn-sent');
+                btn.classList.add('btn-green');
+                btn.title = 'إرسال طلب صداقة';
+                icon.className = 'fas fa-user-plus';
+                if (label) label.innerHTML = 'مستخدم في Win-Win Space';
+            }, 400);
+        }, 1500);
+    }
+
+    function onSearchInput() {
+        const val = document.getElementById('searchUID').value.trim();
+        if (!val) {
+            const card = document.getElementById('searchRes');
+            card.style.transition = 'opacity 0.3s ease';
+            card.style.opacity = '0';
+            setTimeout(() => {
+                card.style.display = 'none';
+                card.style.opacity = '';
+                card.style.transition = '';
+            }, 300);
+        }
+    }
+
+    function listenReq() {
+        db.ref('requests/' + user.id).on('value', s => {
+            const reqList = document.getElementById('reqList');
+            let html = "";
+            s.forEach(c => {
+                html += `<div class="post-card" style="display:flex; justify-content:space-between; align-items:center">
+                    <b>${c.key}</b>
+                    <div style="display:flex; gap:10px">
+                        <button class="auth-btn" style="width:auto; padding:5px 15px" onclick="accR('${c.key}')">قبول</button>
+                        <button class="auth-btn" style="width:auto; padding:5px 15px; background:var(--danger)" onclick="rejR('${c.key}')">رفض</button>
+                    </div>
+                </div>`;
+            });
+            reqList.innerHTML = html || '<p style="text-align:center;">لا توجد</p>';
+        });
+    }
+
+    function accR(id) {
+        db.ref('friends/' + user.id + '/' + id).set(true);
+        db.ref('friends/' + id + '/' + user.id).set(true);
+        rejR(id);
+    }
+
+    function loadFriends() {
+        db.ref('friends/' + user.id).on('value', s => {
+            const list = document.getElementById('friendsList');
+            if (!s.exists() || !s.val()) {
+                list.innerHTML = '<div class="no-friends-state"><i class="fas fa-user-friends"></i><p>لا يوجد أصدقاء حتى الآن</p></div>';
+                return;
+            }
+            const keys = Object.keys(s.val());
+            let loaded = 0;
+            const results = {};
+            keys.forEach(fid => {
+                db.ref('users/' + fid).once('value', fs => {
+                    results[fid] = fs.val();
+                    loaded++;
+                    if (loaded === keys.length) {
+                        const html = keys.map(id => {
+                            const f = results[id];
+                            const name = f ? f.name : id;
+                            const pic = f ? f.pic : 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + id;
+                            return '<div class="friend-item"><img src="' + pic + '" class="friend-avatar"><div class="friend-info"><div class="friend-name">' + name + '</div><div class="friend-id">@' + id + '</div></div></div>';
+                        }).join('');
+                        list.innerHTML = html;
+                    }
+                });
+            });
+        });
+    }
+
+    function rejR(id) {
+        db.ref('requests/' + user.id + '/' + id).remove();
+    }
+
+    function nav(p) {
+        document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+        document.getElementById(p + 'P').classList.add('active');
+        updatePageTitle(p);
+        closeMenu();
+    }
+
+    function toggleMenu() {
+        const menu = document.getElementById('menu');
+        const overlay = document.getElementById('menuOverlay');
+        menu.classList.toggle('active');
+        overlay.style.display = menu.classList.contains('active') ? 'block' : 'none';
+    }
+
+    function closeMenu() {
+        document.getElementById('menu').classList.remove('active');
+        document.getElementById('menuOverlay').style.display = 'none';
+    }
+
+    function toggleTheme() {
+        theme = theme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem("win_theme", theme);
+    }
+
+    function handleLogout() {
+        if (!confirm('هل تريد تسجيل الخروج؟')) return;
+        localStorage.removeItem('win_user');
+        localStorage.removeItem('win_pw');
+        user = null;
+        closeMenu();
+        // إعادة تعيين الصفحة
+        document.getElementById('app').style.display = 'none';
+        clearAuthMessage();
+        document.getElementById('loginUsername').value = '';
+        document.getElementById('loginPassword').value = '';
+        switchAuthTab('login');
+        document.getElementById('authScreen').classList.remove('hidden');
+    }
+</script>
+
+</body>
+</html>
